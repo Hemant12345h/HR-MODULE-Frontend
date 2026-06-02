@@ -1,0 +1,142 @@
+/* erp-frontend\src\compos\other\TopBarFilters.sd.css */
+
+.sd-topbar__row{
+  height:44px; padding:0 8px; display:flex; align-items:center; gap:8px;
+}
+.sd-topbar__left{
+  display:flex; align-items:center; gap:8px; flex:1; min-width:0;
+}
+.sd-topbar__title{
+  display:flex; align-items:center; gap:8px; flex-shrink:0; font-size:12px; color:hsl(var(--muted-foreground));
+}
+.sd-topbar__search{ flex:1; min-width:220px; max-width:520px; height:30px; }
+.sd-topbar__right{ display:flex; align-items:center; gap:8px; flex-shrink:0; }
+.sd-topbar__field{ height:30px; width:170px; border:1px solid hsl(var(--border)); padding:0 8px; display:flex; align-items:center; }
+.sd-topbar__field:nth-child(2){ width:190px; }
+.sd-topbar__btn{ height:30px; padding:0 8px; border-radius:0; }
+
+.sd-topbar__menuBtn{
+  display:none; height:30px; width:34px;
+  border:1px solid hsl(var(--border));
+  background:transparent; color:hsl(var(--foreground));
+  border-radius:0;
+}
+.sd-topbar__menuBtn:active{ transform:translateY(1px); }
+
+.sd-topbar__overlay{
+  display:none; position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:50;
+}
+.sd-topbar__overlay.is-open{ display:block; }
+.sd-topbar__panel{
+  position:absolute; top:52px; right:8px; width:min(360px, calc(100vw - 16px));
+  background:hsl(var(--background)); border:1px solid hsl(var(--border));
+  border-radius:0; padding:8px;
+}
+.sd-topbar__panelInner{
+  display:flex; flex-direction:column; gap:8px;
+}
+.sd-topbar__panelInner .sd-topbar__field{ width:100%; }
+
+@media (max-width: 768px){
+  .sd-topbar__right{ display:none; }
+  .sd-topbar__menuBtn{ display:inline-flex; align-items:center; justify-content:center; }
+  .sd-topbar__search{ min-width:0; max-width:none; }
+}
+
+
+/* Regularization topbar responsive overlay */
+.sd-regbar__right { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+.sd-regbar__menuBtn { display:none; }
+
+.sd-regbar__overlay{
+  display:none; position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:50;
+}
+.sd-regbar__overlay.is-open{ display:block; }
+
+.sd-regbar__panel{
+  position:absolute; top:52px; right:12px; width:min(380px, calc(100vw - 24px));
+  background:hsl(var(--background)); border:1px solid hsl(var(--border));
+  border-radius:0; padding:8px;
+}
+.sd-regbar__panelInner{ display:flex; flex-direction:column; gap:8px; }
+
+/* Field blocks inside overlay */
+.sd-regbar__field{
+  border:1px solid hsl(var(--border));
+  background:hsl(var(--card));
+  padding:6px 8px;
+  border-radius:0;
+}
+.sd-regbar__lbl{ font-size:11px; color:hsl(var(--muted-foreground)); margin-bottom:4px; }
+
+/* Keep chip row usable on mobile */
+.sd-regbar__chips{ display:flex; flex-wrap:wrap; gap:6px; }
+
+/* Actions stack nicely in overlay */
+.sd-regbar__actions{ display:flex; gap:8px; flex-wrap:wrap; }
+.sd-regbar__actions > *{ flex:1; min-width:80px; }
+
+@media (max-width: 768px){
+  .sd-regbar__right{ display:none; }
+  .sd-regbar__menuBtn{ display:inline-flex; align-items:center; justify-content:center; }
+}
+
+
+/* sd-rbo: reusable responsive bar (desktop inline right, mobile overlay) */
+.sd-rbo__row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.sd-rbo__left{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.sd-rbo__right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.sd-rbo__menuBtn{display:none}
+
+.sd-rbo__overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50}
+.sd-rbo__overlay.is-open{display:block}
+.sd-rbo__panel{position:absolute;top:52px;right:12px;width:min(420px,calc(100vw - 24px));background:hsl(var(--background));border:1px solid hsl(var(--border));border-radius:0;padding:8px}
+.sd-rbo__panelInner{display:flex;flex-direction:column;gap:8px}
+.sd-rbo__panelInner .sd-rbo__field{width:100%}
+.sd-rbo__actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.sd-rbo__field{height:28px;display:flex;align-items:center;border:1px solid hsl(var(--border));background:hsl(var(--card));padding:0 8px;border-radius:0}
+
+@media (max-width:768px){
+  .sd-rbo__right{display:none}
+  .sd-rbo__menuBtn{display:inline-flex;align-items:center;justify-content:center}
+  .sd-rbo__actions > *{flex:1;min-width:120px}
+}
+
+
+/* sd-rtable: desktop table, mobile stacked rows */
+@media (max-width: 768px){
+  .sd-rtable thead{ display:none; }
+
+  .sd-rtable, .sd-rtable tbody, .sd-rtable tr, .sd-rtable td{
+    display:block;
+    width:100%;
+  }
+
+  .sd-rtable__row{
+    border-bottom:0;
+    border:1px solid hsl(var(--border));
+    margin-bottom:10px;
+    background:hsl(var(--background));
+  }
+
+  .sd-rtable td{
+    border-top:1px solid hsl(var(--border));
+    padding:10px 10px;
+  }
+  .sd-rtable td:first-child{ border-top:0; }
+
+  .sd-rtable td[data-label]::before{
+    content: attr(data-label);
+    display:block;
+    font-size:11px;
+    color:hsl(var(--muted-foreground));
+    margin-bottom:4px;
+  }
+
+  /* actions centered at bottom */
+  .sd-rtable__actions > div{
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+}

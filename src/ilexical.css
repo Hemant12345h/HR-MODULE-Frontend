@@ -1,0 +1,25 @@
+/* Lexical table styling – plain CSS, no Tailwind directives */
+
+.editor-table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.editor-table-row {
+  /* optional: add zebra striping or background if you want */
+}
+
+.editor-table-cell {
+  border: 1px solid rgba(148, 163, 184, 0.8); /* similar to Tailwind border-slate-400 */
+  padding: 0.25rem 0.5rem;                     /* ~ px-2 py-1 */
+  min-width: 80px;
+  vertical-align: top;
+}
+
+/* optional: make table text small, matching editor */
+.editor-table,
+.editor-table-cell {
+  font-size: 0.875rem; /* text-sm */
+}

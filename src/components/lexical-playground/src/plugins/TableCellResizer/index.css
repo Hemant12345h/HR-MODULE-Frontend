@@ -1,0 +1,95 @@
+/* src/components/lexical-playground/src/plugins/TableCellResizer/index.css */
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ */
+
+.TableCellResizer__resizer {
+  position: absolute;
+  touch-action: none;
+  z-index: 1200;
+  pointer-events: auto;
+  background: transparent;
+  user-select: none;
+}
+
+.TableCellResizer__resizer--right {
+  cursor: col-resize;
+}
+
+.TableCellResizer__resizer--bottom {
+  cursor: row-resize;
+}
+
+.TableCellResizer__handle {
+  position: absolute;
+  border-radius: 999px;
+  opacity: 0;
+  transition:
+    opacity 120ms ease,
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+  pointer-events: none;
+  background: rgba(118, 182, 255, 0.95);
+  box-shadow: 0 0 0 1px rgba(118, 182, 255, 0.25);
+}
+
+.TableCellResizer__handle--right {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  transform: translateX(-50%);
+}
+
+.TableCellResizer__handle--bottom {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 3px;
+  transform: translateY(-50%);
+}
+
+.TableCellResizer__resizer--hovered .TableCellResizer__handle,
+.TableCellResizer__resizer--dragging .TableCellResizer__handle {
+  opacity: 1;
+}
+
+.TableCellResizer__resizer--dragging .TableCellResizer__handle {
+  background: rgba(118, 182, 255, 1);
+  box-shadow:
+    0 0 0 1px rgba(118, 182, 255, 0.35),
+    0 0 8px rgba(118, 182, 255, 0.45);
+}
+
+.TableCellResizer__body--resizing,
+.TableCellResizer__body--resizing * {
+  cursor: col-resize !important;
+}
+
+.TableCellResizer__body--resizing .TableCellResizer__resizer--bottom,
+.TableCellResizer__body--resizing .TableCellResizer__resizer--bottom * {
+  cursor: row-resize !important;
+}
+
+@media (pointer: coarse) {
+  .TableCellResizer__resizer {
+    background-color: rgba(118, 182, 255, 0.12);
+    mix-blend-mode: color;
+  }
+
+  .TableCellResizer__handle {
+    opacity: 1;
+  }
+
+  .TableCellResizer__handle--right {
+    width: 4px;
+  }
+
+  .TableCellResizer__handle--bottom {
+    height: 4px;
+  }
+}

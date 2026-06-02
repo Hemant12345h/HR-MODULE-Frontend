@@ -1,0 +1,82 @@
+/* =========================================
+   STAT / MINI CARD COLOR OVERRIDES
+   Use inside themed / glass / card layouts
+========================================= */
+
+/* Base */
+.stat-card {
+  position: relative;
+  z-index: 10;
+  border-width: 1px;
+  background-clip: padding-box;
+}
+
+/* ---------- RED ---------- */
+.stat-red {
+  background-color: #fee2e2 !important; /* red-100 */
+  border-color: #dc2626 !important;     /* red-600 */
+  color: #7f1d1d !important;            /* red-900 */
+}
+
+/* ---------- ORANGE ---------- */
+.stat-orange {
+  background-color: #ffedd5 !important; /* orange-100 */
+  border-color: #ea580c !important;     /* orange-600 */
+  color: #7c2d12 !important;            /* orange-900 */
+}
+
+/* ---------- GREEN ---------- */
+.stat-green {
+  background-color: #dcfce7 !important; /* green-100 */
+  border-color: #16a34a !important;     /* green-600 */
+  color: #14532d !important;            /* green-900 */
+}
+
+/* ---------- BLUE ---------- */
+.stat-blue {
+  background-color: #dbeafe !important; /* blue-100 */
+  border-color: #2563eb !important;     /* blue-600 */
+  color: #1e3a8a !important;            /* blue-900 */
+}
+
+/* ---------- YELLOW ---------- */
+.stat-yellow {
+  background-color: #fef9c3 !important; /* yellow-100 */
+  border-color: #ca8a04 !important;     /* yellow-600 */
+  color: #713f12 !important;            /* yellow-900 */
+}
+
+/* ---------- PURPLE ---------- */
+.stat-purple {
+  background-color: #f3e8ff !important; /* purple-100 */
+  border-color: #7c3aed !important;     /* purple-600 */
+  color: #4c1d95 !important;            /* purple-900 */
+}
+
+/* ---------- PINK ---------- */
+.stat-pink {
+  background-color: #fce7f3 !important; /* pink-100 */
+  border-color: #db2777 !important;     /* pink-600 */
+  color: #831843 !important;            /* pink-900 */
+}
+
+/* ---------- TEAL ---------- */
+.stat-teal {
+  background-color: #ccfbf1 !important; /* teal-100 */
+  border-color: #0d9488 !important;     /* teal-600 */
+  color: #134e4a !important;            /* teal-900 */
+}
+
+/* ---------- CYAN ---------- */
+.stat-cyan {
+  background-color: #cffafe !important; /* cyan-100 */
+  border-color: #0891b2 !important;     /* cyan-600 */
+  color: #164e63 !important;            /* cyan-900 */
+}
+
+/* ---------- SLATE / NEUTRAL ---------- */
+.stat-slate {
+  background-color: #f1f5f9 !important; /* slate-100 */
+  border-color: #475569 !important;     /* slate-600 */
+  color: #0f172a !important;            /* slate-900 */
+}

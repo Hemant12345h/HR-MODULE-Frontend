@@ -1,0 +1,195 @@
+/* ================= LOGIN ONLY STYLES ================= */
+
+.login-body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Arial, sans-serif;
+}
+
+.login-base {
+  padding: 100px;
+}
+
+.login-book {
+  position: relative;
+  width: 360px;
+  height: 480px;
+  perspective: 1600px;
+}
+
+.login-page {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  transform-origin: left;
+  transform-style: preserve-3d;
+  transition: transform 0.9s ease;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+  background: #fff;
+  backface-visibility: hidden;
+
+  border: 4px solid transparent;
+  background-image:
+    linear-gradient(#fff, #fff),
+    linear-gradient(135deg, #00f5ff, #7b5cff, #ff2fd0);
+  background-origin: border-box;
+  background-clip: content-box, border-box;
+}
+
+.login-page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/assets/other/erp.png");
+  background-size: cover;
+  background-position: center;
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+}
+
+.login-page.login-flipped {
+  transform: rotateY(-180deg);
+}
+
+.login-page:nth-child(1) { z-index: 6; }
+.login-page:nth-child(2) { z-index: 5; }
+.login-page:nth-child(3) { z-index: 4; }
+.login-page:nth-child(4) { z-index: 3; }
+.login-page:nth-child(5) { z-index: 2; }
+
+.login-cover-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: #fff;
+  background-image:url("/assets/other/erp.png");
+  background-size: cover;
+  background-position: center;
+}
+
+.login-cover-page img { width: 100px; }
+
+.login-cover-actions {
+  position: absolute;
+  bottom: 20px;
+  display: flex;
+  gap: 20px;
+  font-size: 13px;
+}
+
+.login-cover-actions span {
+  cursor: pointer;
+}
+
+.login-cover-actions span:hover {
+  color: #1a73e8;
+  text-decoration: underline;
+}
+
+.login-form {
+  height: 100%;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.login-form img {
+  width: 80px;
+  margin: 0 auto 6px;
+}
+
+.login-form input {
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.login-row {
+  display: flex;
+  gap: 8px;
+}
+
+.login-row button {
+  flex: 1;
+  border: none;
+  border-radius: 6px;
+  background: #7b5cff;
+  color: white;
+  cursor: pointer;
+}
+
+.login-primary-btn {
+  margin-top: 6px;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #00f5ff, #7b5cff, #ff2fd0);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.login-links {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.login-link {
+  cursor: pointer;
+  color: #555;
+}
+
+.login-link:hover {
+  color: #1a73e8;
+  text-decoration: underline;
+}
+
+
+/* add into masterlogin.css */
+
+/* button click feel */
+.login-form button,
+.login-primary-btn {
+  transition: transform 0.06s ease, filter 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+}
+
+.login-form button:hover,
+.login-primary-btn:hover {
+  filter: brightness(1.05);
+}
+
+.login-form button:active,
+.login-primary-btn:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.login-form button:disabled,
+.login-primary-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* spinner */
+.btn-spinner {
+  display: inline-block;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 999px;
+  margin-right: 8px;
+  vertical-align: -2px;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
