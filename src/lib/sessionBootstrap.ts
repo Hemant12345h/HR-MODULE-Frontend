@@ -1,27 +1,12 @@
 // src/lib/sessionBootstrap.ts
-import { http, unwrap } from "@/api/http";
-import { reactHttp, unwrapNode } from "@/api/reactAPI";
+
 import { useThemeStore } from "@/store/theme.store";
 import { useMenuStore } from "@/store/menu.store";
-
-type UserSettingRow = {
-  scope: string;
-  key: string;
-  value_json: any;
-};
 
 type BootstrapResult = {
   ok: boolean;
   landingPath: string;
 };
-
-function toMap(rows: UserSettingRow[]) {
-  const map = new Map<string, any>();
-  (rows || []).forEach((r) => {
-    map.set(`${r.scope}::${r.key}`, r.value_json);
-  });
-  return map;
-}
 
 function normalizeTheme(v: any) {
   const s = String(v || "").trim();
@@ -48,68 +33,65 @@ function safeRoute(route: string) {
 }
 
 export async function bootstrapUserSession(): Promise<BootstrapResult> {
-  // 1) ensure session exists
-  unwrap(await http.get("/auth/session"));
+  // -----------------------------
+  // 1. MOCK SESSION (NO API)
+  // -----------------------------
+  const mockUser = {
+    id: "EMP001",
+    email: "demo@hr.com",
+    name: "Demo User",
+    role: "ADMIN",
+  };
 
-  // 2) load user settings
-  const settingsRes = await reactHttp.get("/profile/settings");
-  const settingsDto = unwrapNode<any>(settingsRes);
-  const rows: UserSettingRow[] = Array.isArray(settingsDto?.rows)
-    ? settingsDto.rows
-    : [];
+  localStorage.setItem("user", JSON.stringify(mockUser));
 
-  const map = toMap(rows);
+  // -----------------------------
+  // 2. MOCK SETTINGS
+  // -----------------------------
+  const menuLayout = normalizeMenuLayout("left");
+  const theme = normalizeTheme("light");
 
-  const menuLayout = normalizeMenuLayout(map.get("ui::menu_layout"));
-  const theme = normalizeTheme(map.get("ui::theme"));
-  const landingModule = String(map.get("ui::landing_module") || "").trim();
-  const landingMenuId = String(map.get("ui::landing_route") || "").trim();
+  const landingModule = "peoplehr";
+  const landingMenuId = "dashboard";
 
-  // 3) persist local storage
   localStorage.setItem("menuLayout", menuLayout);
   localStorage.setItem("hrm-ui-theme", theme);
+  localStorage.setItem("landingModule", landingModule);
+  localStorage.setItem("landingMenuId", landingMenuId);
 
-  if (landingModule) localStorage.setItem("landingModule", landingModule);
-  else localStorage.removeItem("landingModule");
-
-  if (landingMenuId) localStorage.setItem("landingMenuId", landingMenuId);
-  else localStorage.removeItem("landingMenuId");
-
-  // 4) apply stores immediately
+  // -----------------------------
+  // 3. APPLY STORES
+  // -----------------------------
   useThemeStore.getState().setTheme(theme);
   useMenuStore.getState().setMenuLayout(menuLayout);
+  useMenuStore.getState().setActiveModule(landingModule);
 
-  const currentActiveModule = String(localStorage.getItem("activeModule") || "")
-    .toLowerCase()
-    .trim();
+  // -----------------------------
+  // 4. MOCK MENU DATA (NO API)
+  // -----------------------------
+  const mockMenus = [
+    {
+      id: "dashboard",
+      route: "/profile/myprofile",
+      mainmenu: "PeopleHR",
+      submenulabel: "Dashboard",
+    },
+  ];
 
-  if (!currentActiveModule && landingModule) {
-    useMenuStore.getState().setActiveModule(landingModule);
-  }
-
-  // 5) resolve landing path from module + menu id
   let landingPath = "/profile/myprofile";
 
-  if (landingModule && landingMenuId) {
-    try {
-      const res = await http.post("/menu/", { module: landingModule });
-      const dto: any = unwrap(res);
-      const raw = dto?.menus ?? dto?.data?.menus;
-      const menus = Array.isArray(raw) ? raw : [];
+  const hit = mockMenus.find((m) => String(m.id) === landingMenuId);
 
-      const hit = menus.find((m: any) => String(m?.id) === landingMenuId);
-      if (hit?.route) {
-        landingPath = safeRoute(hit.route);
-        localStorage.setItem("landingRoutePath", landingPath);
-      } else {
-        localStorage.removeItem("landingRoutePath");
-      }
-    } catch {
-      localStorage.removeItem("landingRoutePath");
-    }
-  } else {
-    localStorage.removeItem("landingRoutePath");
+  if (hit?.route) {
+    landingPath = safeRoute(hit.route);
+    localStorage.setItem("landingRoutePath", landingPath);
   }
 
-  return { ok: true, landingPath };
+  // -----------------------------
+  // 5. DONE
+  // -----------------------------
+  return {
+    ok: true,
+    landingPath,
+  };
 }

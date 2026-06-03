@@ -12,7 +12,7 @@ export type ApiResp<T> = ApiOK<T> | ApiErr;
 
 const baseURL =
   import.meta.env.VITE_API_BASE_URL?.toString().trim() ||
-  "http://localhost:8080/api";
+  "http://localhost:8080/";
 
 export const http = axios.create({
   baseURL,

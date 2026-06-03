@@ -2,19 +2,23 @@
 
 "use client";
 
-import React, { Suspense, useEffect } from "react";
-import { Routes, Route, useParams } from "react-router-dom";
+import React, { Suspense, useEffect, useMemo } from "react";
+import { Routes, Route } from "react-router-dom";
 import { useMenuStore } from "@/store/menu.store";
 import LoaderCentered from "@/compos/other/LoaderCentered";
+import { hrMenu } from "@/store/hrmenu";
 
 const viewModules = import.meta.glob("@/views/**/*.tsx");
-
 const lazyCache: Record<string, any> = {};
+
+function normalizeRoute(route: string) {
+  return route.replace(/^\/+/, "");
+}
 
 function getLazy(route: string) {
   if (lazyCache[route]) return lazyCache[route];
 
-  const clean = route.replace(/^\//, "");
+  const clean = normalizeRoute(route);
   const parts = clean.split("/");
   const fileName = parts[parts.length - 1];
 
@@ -30,11 +34,7 @@ function getLazy(route: string) {
 }
 
 function ProfileRoute() {
-  const { "*": rest } = useParams();
-  const route = rest ? `/profile/${rest}` : "/profile";
-
-  const LazyComponent = getLazy(route);
-
+  const LazyComponent = getLazy("peoplehr/profile");
   return (
     <Suspense fallback={<LoaderCentered />}>
       <LazyComponent />
@@ -43,7 +43,7 @@ function ProfileRoute() {
 }
 
 const AppRoutes = React.memo(() => {
-  const { menus, fetchMenus, activeModule } = useMenuStore();
+  const { activeModule, fetchMenus } = useMenuStore();
 
   useEffect(() => {
     const storedModule = String(localStorage.getItem("activeModule") || "")
@@ -59,24 +59,26 @@ const AppRoutes = React.memo(() => {
       return;
     }
 
-    if (!menus.length) {
-      fetchMenus();
-    }
-  }, [activeModule, fetchMenus, menus.length]);
+    fetchMenus();
+  }, [activeModule, fetchMenus]);
+
+  // ✅ derive routes from SAME menu source
+  const routes = useMemo(() => {
+    return hrMenu.map((item) => ({
+      id: item.id,
+      path: normalizeRoute(item.route),
+      route: item.route,
+    }));
+  }, []);
 
   return (
     <Suspense fallback={<LoaderCentered />}>
       <Routes>
-        {menus.map((item) => {
-          const LazyComponent = getLazy(item.route);
-          const routerPath = item.route.replace(/^\//, "");
+        {routes.map((r) => {
+          const LazyComponent = getLazy(r.route);
 
           return (
-            <Route
-              key={item.id}
-              path={routerPath}
-              element={<LazyComponent />}
-            />
+            <Route key={r.id} path={r.path} element={<LazyComponent />} />
           );
         })}
 

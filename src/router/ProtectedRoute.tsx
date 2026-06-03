@@ -9,6 +9,8 @@ import { bootstrapUserSession } from "@/lib/sessionBootstrap";
 
 type AuthState = "checking" | "ok" | "no";
 
+let bootstrapPromise: Promise<any> | null = null;
+
 export default function ProtectedRoute() {
   const location = useLocation();
   const [state, setState] = useState<AuthState>("checking");
@@ -16,16 +18,27 @@ export default function ProtectedRoute() {
   useEffect(() => {
     let alive = true;
 
-    (async () => {
+    const run = async () => {
       try {
-        await bootstrapUserSession();
+        // ✅ prevent double bootstrap calls
+        if (!bootstrapPromise) {
+          bootstrapPromise = bootstrapUserSession();
+        }
+
+        await bootstrapPromise;
+
         if (alive) setState("ok");
       } catch {
         localStorage.removeItem("user");
         sessionStorage.clear();
+
+        bootstrapPromise = null;
+
         if (alive) setState("no");
       }
-    })();
+    };
+
+    run();
 
     return () => {
       alive = false;
