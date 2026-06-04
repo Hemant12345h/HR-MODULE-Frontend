@@ -1,3 +1,5 @@
+//HrFrontend\src\views\peoplehr\organization\structure\designations\forms\PdfDesignations.tsx
+
 "use client";
 
 import type { RowData } from "@/compos/DataTablePro/types";
