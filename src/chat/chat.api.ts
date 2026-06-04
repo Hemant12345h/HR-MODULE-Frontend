@@ -1,6 +1,5 @@
-// src\chat\chat.api.ts
+// src/chat/chat.api.ts
 
-import { http, unwrap } from "@/api/http";
 import type {
   ChatConversationListItem,
   ChatUserPick,
@@ -11,128 +10,107 @@ import type {
 import type { ChatMe, ChatConversationMember } from "./types";
 
 export const chatApi = {
-  listUsers: async (q = "") => {
-    const res = await http.get("/chat/users", { params: { q } });
-    return unwrap<{ users: ChatUserPick[] }>(res as any);
+  listUsers: async (_q = "") => {
+    return { users: [] as ChatUserPick[] };
   },
 
   listConversations: async () => {
-    const res = await http.get("/chat/conversations");
-    return unwrap<ChatConversationListItem[]>(res as any);
+    return [] as ChatConversationListItem[];
   },
 
   me: async () => {
-    const res = await http.get("/chat/me");
-    return unwrap<ChatMe>(res as any);
+    return {
+      uid: "",
+      full_name: "",
+      email: "",
+    } as ChatMe;
   },
 
-  createDM: async (other_uid: string) => {
-    const res = await http.post("/chat/dm", { other_uid });
-    return unwrap<{ conversation_uuid: string }>(res as any);
+  createDM: async (_other_uid: string) => {
+    return { conversation_uuid: "" };
   },
 
   createGroup: async (
-    name: string,
-    member_uids: string[] = [],
-    is_private = true,
+    _name: string,
+    _member_uids: string[] = [],
+    _is_private = true,
   ) => {
-    const res = await http.post("/chat/groups", {
-      name,
-      member_uids,
-      is_private,
-    });
-    return unwrap<{ conversation_uuid: string }>(res as any);
+    return { conversation_uuid: "" };
   },
 
-  addMembers: async (conversation_uuid: string, member_uids: string[]) => {
-    const res = await http.post(
-      `/chat/conversations/${conversation_uuid}/members`,
-      { member_uids },
-    );
-    return unwrap<{ status: "ok" }>(res as any);
+  addMembers: async (
+    _conversation_uuid: string,
+    _member_uids: string[],
+  ) => {
+    return { status: "ok" as const };
   },
 
-  removeMember: async (conversation_uuid: string, uid: string) => {
-    const res = await http.delete(
-      `/chat/conversations/${conversation_uuid}/members/${uid}`,
-    );
-    return unwrap<{ status: "ok" }>(res as any);
+  removeMember: async (
+    _conversation_uuid: string,
+    _uid: string,
+  ) => {
+    return { status: "ok" as const };
   },
 
   listMessages: async (
-    conversation_uuid: string,
-    before_id?: number,
-    limit = 50,
+    _conversation_uuid: string,
+    _before_id?: number,
+    _limit = 50,
   ) => {
-    const res = await http.get(
-      `/chat/conversations/${conversation_uuid}/messages`,
-      {
-        params: { before_id, limit },
-      },
-    );
-    return unwrap<MessageView[]>(res as any);
+    return [] as MessageView[];
   },
 
   sendMessage: async (
-    conversation_uuid: string,
-    payload: {
+    _conversation_uuid: string,
+    _payload: {
       text?: string | null;
       client_msg_id?: string;
       reply_to_message_id?: number | null;
     },
   ) => {
-    const res = await http.post(
-      `/chat/conversations/${conversation_uuid}/messages`,
-      payload,
-    );
-    return unwrap<MessageView>(res as any);
+    return {} as MessageView;
   },
 
-  editMessage: async (message_id: number, text: string) => {
-    const res = await http.put(`/chat/messages/${message_id}`, { text });
-    return unwrap<MessageView>(res as any);
+  editMessage: async (
+    _message_id: number,
+    _text: string,
+  ) => {
+    return {} as MessageView;
   },
 
-  deleteMessage: async (message_id: number) => {
-    const res = await http.delete(`/chat/messages/${message_id}`);
-    return unwrap<{ status: "ok" }>(res as any);
+  deleteMessage: async (_message_id: number) => {
+    return { status: "ok" as const };
   },
 
-  setRead: async (conversation_uuid: string, last_read_message_id: number) => {
-    const res = await http.post(
-      `/chat/conversations/${conversation_uuid}/read`,
-      { last_read_message_id },
-    );
-    return unwrap<{ status: "ok" }>(res as any);
+  setRead: async (
+    _conversation_uuid: string,
+    _last_read_message_id: number,
+  ) => {
+    return { status: "ok" as const };
   },
 
-  addReaction: async (message_id: number, emoji: string) => {
-    const res = await http.post(`/chat/messages/${message_id}/reactions`, {
-      emoji,
-    });
-    return unwrap<{ status: "ok" }>(res as any);
+  addReaction: async (
+    _message_id: number,
+    _emoji: string,
+  ) => {
+    return { status: "ok" as const };
   },
 
-  removeReaction: async (message_id: number, emoji: string) => {
-    const res = await http.delete(`/chat/messages/${message_id}/reactions`, {
-      data: { emoji },
-    });
-    return unwrap<{ status: "ok" }>(res as any);
+  removeReaction: async (
+    _message_id: number,
+    _emoji: string,
+  ) => {
+    return { status: "ok" as const };
   },
 
-  uploadAttachment: async (message_id: number, file: File) => {
-    const fd = new FormData();
-    fd.append("file", file);
-    fd.append("mime_type", file.type || "application/octet-stream");
-
-    const res = await http.post(`/chat/messages/${message_id}/attachments`, fd);
-    return unwrap<AttachmentView>(res as any);
+  uploadAttachment: async (
+    _message_id: number,
+    _file: File,
+  ) => {
+    return {} as AttachmentView;
   },
 
-  listMembers: async (conversation_uuid: string) => {
-    const res = await http.get(
-      `/chat/conversations/${conversation_uuid}/members`,
-    );
-    return unwrap<ChatConversationMember[]>(res as any);
+  listMembers: async (_conversation_uuid: string) => {
+    return [] as ChatConversationMember[];
   },
 };

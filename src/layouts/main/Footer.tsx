@@ -1,14 +1,10 @@
 // src/layouts/main/Footer.tsx
+
 "use client";
 
 import { useState } from "react";
-import { useNotifStore } from "@/store/notifications.store";
 import {
-  ClipboardList,
   ShieldCheck,
-  Calendar,
-  Bell,
-  MessageCircleMore,
   LogOut,
   Palette,
   Info,
@@ -39,13 +35,11 @@ import { http } from "@/api/http";
 import AboutDialog from "./AboutDialog";
 import MenuSearchPopover from "./MenuSearchPopover";
 
-type IconKey = "capa" | "tasks" | "calendar" | "notifications" | "messages";
+type IconKey = "capa";
 
 export default function Footer() {
   const { workingModule } = useMenuStore();
   const { toggleRightSidebar } = useLayoutStore();
-  const notifUnread = useNotifStore((s) => s.unreadCount);
-  const chatUnread = useNotifStore((s) => s.chatUnreadCount);
 
   const { theme: currentTheme, setTheme } = useAppTheme();
   const isLight = currentTheme === "light";
@@ -67,10 +61,6 @@ export default function Footer() {
 
   const badges: Record<IconKey, number> = {
     capa: 0,
-    tasks: 3,
-    calendar: 1,
-    notifications: notifUnread,
-    messages: chatUnread,
   };
 
   const handleLogout = async () => {
@@ -89,10 +79,6 @@ export default function Footer() {
 
   const icons: { name: IconKey; Icon: any }[] = [
     { name: "capa", Icon: ShieldCheck },
-    // { name: "tasks", Icon: ClipboardList },
-    // { name: "calendar", Icon: Calendar },
-    { name: "notifications", Icon: Bell },
-    { name: "messages", Icon: MessageCircleMore },
   ];
 
   return (
@@ -139,6 +125,7 @@ export default function Footer() {
                       className={`h-7 w-7 ${textColor}`}
                     >
                       <Icon size={18} className={textColor} />
+
                       {badges[name] > 0 && (
                         <span
                           className="
@@ -152,6 +139,7 @@ export default function Footer() {
                     </Button>
                   </div>
                 </TooltipTrigger>
+
                 <TooltipContent side="top" className="text-xs capitalize">
                   {name}
                 </TooltipContent>
@@ -208,6 +196,7 @@ export default function Footer() {
                   </Popover>
                 </div>
               </TooltipTrigger>
+
               <TooltipContent side="top" className="text-xs">
                 Themes
               </TooltipContent>
@@ -224,6 +213,7 @@ export default function Footer() {
                   <Info size={18} className={textColor} />
                 </Button>
               </TooltipTrigger>
+
               <TooltipContent side="top" className="text-xs">
                 About
               </TooltipContent>
@@ -241,6 +231,7 @@ export default function Footer() {
                   <LogOut size={18} className={textColor} />
                 </Button>
               </TooltipTrigger>
+
               <TooltipContent side="top" className="text-xs">
                 Logout
               </TooltipContent>

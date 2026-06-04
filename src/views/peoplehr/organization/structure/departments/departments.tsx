@@ -1,22 +1,24 @@
 "use client";
 
-import React, { useState } from "react";
-import { cn } from "@/lib/utils";
+import React, { useEffect, useState } from "react";
 import { useAppTheme } from "@/hooks/useAppTheme";
-import type { RowData } from "@/compos/DataTablePro/types";
+import { toast } from "react-toastify";
+
 import ButtonGroup from "@/compos/other/ButtonGroup";
 import { Building2, FolderPlus, FileText } from "lucide-react";
 
-import DepartmentsGrid, {
-  departmentsGridMeta,
-} from "./forms/DepartmentsGrid";
+import DepartmentsGrid from "./forms/DepartmentsGrid";
 import NewDepartmentForm from "./forms/NewDepartment";
 import DepartmentsPDF from "./forms/PdfDepartments";
 
 import { showConfirmToast } from "@/compos/other/ConfirmToast";
-import { toast } from "react-toastify";
 
-/* ---------- HEADER TABS ---------- */
+import { DepartmentAPI, Department } from "./api";
+
+import type { DepartmentAction, DepartmentRow } from "./types";
+import { normalizeDepartment } from "./api";
+
+/* ---------- BUTTONS ---------- */
 
 const buttons = [
   { key: "departments", label: "All Department's", icon: Building2 },
@@ -24,202 +26,137 @@ const buttons = [
   { key: "departmentspdf", label: "Department's Pdf", icon: FileText },
 ];
 
-type FormComp = React.FC<any> & {
-  formMeta?: {
-    title: string;
-    subtitle?: string;
-  };
-};
-
-const formMap: Record<string, FormComp | null> = {
-  departments: null,
-  newdepartment: NewDepartmentForm as FormComp,
-  departmentspdf: DepartmentsPDF as FormComp,
-};
-
-/* ---------- MAIN PAGE ---------- */
+/* ---------- MAIN COMPONENT ---------- */
 
 export default function Departments() {
   const { theme } = useAppTheme();
 
-  const [activeKey, setActiveKey] = useState<string>("departments");
+  const [activeKey, setActiveKey] =
+    useState<"departments" | "newdepartment" | "departmentspdf">(
+      "departments"
+    );
 
-  const [pageTitle, setPageTitle] = useState<string>(
-    departmentsGridMeta.title
-  );
-  const [pageSubtitle, setPageSubtitle] = useState<string>(
-    departmentsGridMeta.subtitle
-  );
+  const [rows, setRows] = useState<DepartmentRow[]>([]);
+  const [loading, setLoading] = useState(false);
 
-  const [selectedRow, setSelectedRow] = useState<RowData | null>(null);
+  const [selectedRow, setSelectedRow] = useState<DepartmentRow | null>(null);
 
   const [deptFormCtx, setDeptFormCtx] = useState<{
-    action: string;
-    row: RowData | null;
+    action: DepartmentAction;
+    row: DepartmentRow | null;
   }>({
     action: "new",
     row: null,
   });
 
   const [deptPdfCtx, setDeptPdfCtx] = useState<{
-    action: string;
-    row: RowData | null;
+    action: "view";
+    row: DepartmentRow | null;
   }>({
     action: "view",
     row: null,
   });
 
-  const applyFormMeta = (key: string) => {
-    const form = formMap[key];
-    if (!form) {
-      setPageTitle(departmentsGridMeta.title);
-      setPageSubtitle(departmentsGridMeta.subtitle);
-      return;
+  /* ---------------- LOAD ---------------- */
+
+  const loadDepartments = async () => {
+    try {
+      setLoading(true);
+
+      const data = await DepartmentAPI.list();
+
+      setRows(data.map(normalizeDepartment));
+    } catch (err) {
+      toast.error("Failed to load departments");
+    } finally {
+      setLoading(false);
     }
-
-    const meta = (form as FormComp).formMeta;
-    if (!meta) {
-      setPageTitle(departmentsGridMeta.title);
-      setPageSubtitle(departmentsGridMeta.subtitle);
-      return;
-    }
-
-    const btnLabel = buttons.find((b) => b.key === key)?.label;
-    const baseTitle = meta.title || departmentsGridMeta.title;
-    const finalTitle = btnLabel ? `${baseTitle} – ${btnLabel}` : baseTitle;
-
-    setPageTitle(finalTitle);
-    setPageSubtitle(meta.subtitle || "");
   };
 
+  useEffect(() => {
+    loadDepartments();
+  }, []);
+
+  /* ---------------- ACTIONS ---------------- */
+
   const handleButtonClick = (key: string) => {
+    if (
+      key !== "departments" &&
+      key !== "newdepartment" &&
+      key !== "departmentspdf"
+    ) return;
+
     setActiveKey(key);
 
-    if (key === "departments") {
-      setPageTitle(departmentsGridMeta.title);
-      setPageSubtitle(departmentsGridMeta.subtitle);
-      return;
-    }
-
     if (key === "newdepartment") {
-      setDeptFormCtx({
-        action: "new",
-        row: null,
-      });
-      applyFormMeta("newdepartment");
-      return;
+      setDeptFormCtx({ action: "new", row: null });
     }
 
     if (key === "departmentspdf") {
-      setDeptPdfCtx({
-        action: "view",
-        row: selectedRow,
-      });
-      applyFormMeta("departmentspdf");
-      return;
+      setDeptPdfCtx({ action: "view", row: selectedRow });
     }
   };
 
-  const handleRowAction = (action: string, row: RowData) => {
+
+  const handleRowAction = (action: string, row: DepartmentRow) => {
     setSelectedRow(row);
 
     if (action === "view") {
       setDeptPdfCtx({ action: "view", row });
       setActiveKey("departmentspdf");
-      applyFormMeta("departmentspdf");
       return;
     }
 
     if (action === "edit") {
       setDeptFormCtx({ action: "edit", row });
       setActiveKey("newdepartment");
-      applyFormMeta("newdepartment");
       return;
     }
 
     if (action === "delete") {
-      const code =
-        (row.departmentCode as string) ||
-        (row.departmentName as string) ||
-        "";
-
       showConfirmToast({
         title: "Delete Department?",
-        message: code
-          ? `Are you sure you want to delete department ${code}? This action cannot be undone.`
-          : "Are you sure you want to delete this department? This action cannot be undone.",
-        yesLabel: "Yes, delete",
+        message: `Delete ${row.department_code}?`,
+        yesLabel: "Delete",
         noLabel: "Cancel",
         onYes: async () => {
           try {
-            toast.success("Department deleted.");
-          } catch (err) {
-            console.error("Delete department error", err);
-            toast.error("Failed to delete Department.");
+            await DepartmentAPI.remove(row.department_id);
+            toast.success("Deleted successfully");
+            loadDepartments();
+          } catch {
+            toast.error("Delete failed");
           }
         },
       });
-
-      return;
     }
-  };
-
-  const handleTitleChange = (title: string, subtitle: string) => {
-    setPageTitle(title || departmentsGridMeta.title);
-    setPageSubtitle(subtitle || departmentsGridMeta.subtitle);
   };
 
   const handleCloseForm = () => {
     setActiveKey("departments");
-    setPageTitle(departmentsGridMeta.title);
-    setPageSubtitle(departmentsGridMeta.subtitle);
+    loadDepartments();
   };
 
-  return (
-    <div
-      className="w-full h-full overflow-hidden border bg-[hsl(var(--background))] flex flex-col"
-      data-theme={theme}
-    >
-      {/* HEADER */}
-      <div className="w-full border-b bg-[hsl(var(--background))] px-3 py-2 md:px-5">
-        <div
-          className={cn(
-            "flex flex-col gap-1",
-            "md:flex-row md:items-center md:justify-between md:h-[40px] md:py-0"
-          )}
-        >
-          {/* Title */}
-          <div className="flex flex-col gap-0.5">
-            <h1 className="text-base md:text-sm font-semibold">{pageTitle}</h1>
-            {pageSubtitle && (
-              <p className="text-[11px] md:text-xs text-muted-foreground">
-                {pageSubtitle}
-              </p>
-            )}
-          </div>
+  /* ---------------- UI ---------------- */
 
-          {/* ⭐ Only minimal border-change added here */}
-          <div
-            className="
-              flex flex-wrap gap-4
-              [&_.btn-active]:border-l-[6px]
-              [&_.btn-active]:pl-2
-              [&_.btn-active]:border-[hsl(var(--primary))]
-            "
-          >
-            <ButtonGroup
-              buttons={buttons}
-              activeKey={activeKey}
-              onAction={(key) => handleButtonClick(key)}
-            />
-          </div>
-        </div>
+  return (
+    <div className="w-full h-full flex flex-col bg-[hsl(var(--background))] " data-theme={theme}>
+      {/* HEADER */}
+      <div className="border-b px-3 py-2 flex justify-between">
+        <h1 className="text-sm font-semibold">Departments</h1>
+
+        <ButtonGroup
+          buttons={buttons}
+          activeKey={activeKey}
+          onAction={handleButtonClick}
+        />
       </div>
 
       {/* CONTENT */}
-      <div className="flex-1 min-h-0 overflow-auto">
+      <div className="flex-1 overflow-auto">
         {activeKey === "departments" && (
           <DepartmentsGrid
+            rows={rows}
             onRowAction={handleRowAction}
             selectedRow={selectedRow}
           />
@@ -230,12 +167,14 @@ export default function Departments() {
             action={deptFormCtx.action}
             row={deptFormCtx.row}
             onClose={handleCloseForm}
-            onTitleChange={handleTitleChange}
           />
         )}
 
         {activeKey === "departmentspdf" && (
-          <DepartmentsPDF row={deptPdfCtx.row} onClose={handleCloseForm} />
+          <DepartmentsPDF
+            row={deptPdfCtx.row}
+            onClose={handleCloseForm}
+          />
         )}
       </div>
     </div>
